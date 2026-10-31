@@ -448,7 +448,7 @@ async function enviarCobrancas() {
   for (const parcela of parcelas) {
     const cliente = parcela.cobrancas.clientes;
     const cobranca = parcela.cobrancas;
-    const mensagem = `Olá! Passando para lembrar que a parcela:\n\n${parcela.numero} de ${cobranca.total_parcelas} do job ${cobranca.job}, no valor de R$ ${parcela.valor.toLocaleString('pt-BR', {minimumFractionDigits:2})}, tem vencimento hoje, ${hoje.split('-').reverse().join('/')}.\n\nPara facilitar, o pagamento pode ser feito via Pix:\n\nPix (CNPJ): 55.725.877/0001-31\n\nCaso o pagamento já tenha sido realizado, é só desconsiderar esta mensagem.\n\nQualquer dúvida, estamos à disposição.\n\nAftermoon Orbit`;
+    const mensagem = `Olá! Passando para lembrar que a parcela:\n\n${parcela.numero} de ${cobranca.total_parcelas} do job ${cobranca.job}, no valor de R$ ${parcela.valor.toLocaleString('pt-BR', {minimumFractionDigits:2})}, tem vencimento hoje, ${hoje.split('-').reverse().join('/')}.\n\nPara facilitar, o pagamento pode ser feito via Pix:\n\nPix (CNPJ): 55.725.877/0001-31\n\nAssim que o pagamento for realizado (ou caso já tenha sido), responda esta mensagem com o comprovante.\n\nQualquer dúvida, estamos à disposição.\n\nAftermoon Orbit`;
     try {
       await axios.post(`${EVOLUTION_URL}/message/sendText/${EVOLUTION_INSTANCE}`, { number: cliente.telefone, text: mensagem }, { headers: { apikey: EVOLUTION_KEY } });
       await supabase.from('parcelas').update({ enviada: true }).eq('id', parcela.id);
@@ -494,7 +494,7 @@ async function enviarGroundControl() { await recuperarEnviosOrfaos();
     if (lockError) continue;
 
     const primeiroNome = cliente.nome.split(' ')[0];
-    const mensagem = `Bom dia, ${primeiroNome}! \n\n🎥 Hoje é dia de gravar: *"${item.tema}"*${item.territorio ? ` — Território: ${item.territorio}` : ''}.\n\n${item.instrucao || ''}\n\n📲 Postar onde? *${item.tipo}*\n\nQualquer dúvida, me chama! 🚀`;
+    const mensagem = `Bom dia, ${primeiroNome}! \n\n🎥 Hoje é dia de gravar: *"${item.tema}"*${item.territorio ? ` — Território: ${item.territorio}` : ''}.\n\n${item.instrucao || ''}\n\n📲 Postar onde? *${item.tipo}*\n\nQualquer dúvida, me chama! 🚀\n\nAssim que postar, reaja a esta mensagem com 👍 para eu saber que deu tudo certo.`;
 
     try {
       await axios.post(
