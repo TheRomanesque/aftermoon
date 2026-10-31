@@ -1397,10 +1397,10 @@ function montarTelefones(cli,nomeCliente) {
   return lista;
 }
 function montarMensagemCobranca(nome,job,num,total,valor,dataVenc,atrasada) {
-  if(atrasada) return `Olá! Passando para informar que a parcela:\n\n*${num} de ${total}* do job *${job}*, no valor de *${fmtBRL(valor)}*, com vencimento em *${fmtData(dataVenc)}*, está em atraso.\n\nPedimos a gentileza de regularizar o pagamento o quanto antes.\n\nPara facilitar, o pagamento pode ser feito via Pix:\n\nPix (CNPJ): 55.725.877/0001-31\n\nQualquer dúvida ou necessidade de ajuste no prazo, é só nos chamar.\n\nAftermoon Orbit`;
+  if(atrasada) return `Olá! Passando para informar que a parcela:\n\n*${num} de ${total}* do job *${job}*, no valor de *${fmtBRL(valor)}*, com vencimento em *${fmtData(dataVenc)}*, está em atraso.\n\nPedimos a gentileza de regularizar o pagamento o quanto antes.\n\nPara facilitar, o pagamento pode ser feito via Pix:\n\nPix (CNPJ): 55.725.877/0001-31\n\nAssim que o pagamento for realizado, responda esta mensagem com o comprovante.\n\nQualquer dúvida ou necessidade de ajuste no prazo, é só nos chamar.\n\nAftermoon Orbit`;
   const hojeStr = hoje();
   const prazoTexto = dataVenc === hojeStr ? `tem vencimento hoje, ${fmtData(dataVenc)}` : `tem vencimento em ${fmtData(dataVenc)}`;
-  return `Olá! Passando para lembrar que a parcela:\n\n${num} de ${total} do job ${job}, no valor de ${fmtBRL(valor)}, ${prazoTexto}.\n\nPara facilitar, o pagamento pode ser feito via Pix:\n\nPix (CNPJ): 55.725.877/0001-31\n\nCaso o pagamento já tenha sido realizado, é só desconsiderar esta mensagem.\n\nQualquer dúvida, estamos à disposição.\n\nAftermoon Orbit`;
+  return `Olá! Passando para lembrar que a parcela:\n\n${num} de ${total} do job ${job}, no valor de ${fmtBRL(valor)}, ${prazoTexto}.\n\nPara facilitar, o pagamento pode ser feito via Pix:\n\nPix (CNPJ): 55.725.877/0001-31\n\nAssim que o pagamento for realizado (ou caso já tenha sido), responda esta mensagem com o comprovante.\n\nQualquer dúvida, estamos à disposição.\n\nAftermoon Orbit`;
 }
 function abrirPreviewEnvio(parcelaId,nome,telefones,msg) {
   const cor=avatarColor(nome);
@@ -1837,7 +1837,7 @@ function montarPreviewGC(){
   const instrucao = document.getElementById('gc-novo-instrucao').value.trim();
   if(!cliente || !tema){ document.getElementById('gc-novo-preview').textContent='Preencha os campos acima para ver a prévia.'; return; }
   const primeiroNome = cliente.nome.split(' ')[0];
-  const msg = `Bom dia, ${primeiroNome}! \n\n🎥 Hoje é dia de gravar: *"${tema}"*${territorio?` — Território: ${territorio}`:''}.\n\n${instrucao}\n\n📲 Postar onde? *${tipo}*\n\nQualquer dúvida, me chama! 🚀`;
+  const msg = `Bom dia, ${primeiroNome}! \n\n🎥 Hoje é dia de gravar: *"${tema}"*${territorio?` — Território: ${territorio}`:''}.\n\n${instrucao}\n\n📲 Postar onde? *${tipo}*\n\nQualquer dúvida, me chama! 🚀\n\nAssim que postar, reaja a esta mensagem com 👍 para eu saber que deu tudo certo.`;
   document.getElementById('gc-novo-preview').textContent = msg;
 }
 ['gc-novo-cliente','gc-novo-tema','gc-novo-territorio','gc-novo-tipo','gc-novo-instrucao'].forEach(id=>{
@@ -1905,7 +1905,7 @@ window.enviarConteudoAgoraGC = function(id){
     if(!item || !item.clientes){ toast('Cliente não encontrado para esse item', true); return; }
     const cliente = item.clientes;
     const primeiroNome = cliente.nome.split(' ')[0];
-    const msg = `Bom dia, ${primeiroNome}! \n\n🎥 Hoje é dia de gravar: *"${item.tema}"*${item.territorio?` — Território: ${item.territorio}`:''}.\n\n${item.instrucao||''}\n\n📲 Postar onde? *${item.tipo}*\n\nQualquer dúvida, me chama! 🚀`;
+    const msg = `Bom dia, ${primeiroNome}! \n\n🎥 Hoje é dia de gravar: *"${item.tema}"*${item.territorio?` — Território: ${item.territorio}`:''}.\n\n${item.instrucao||''}\n\n📲 Postar onde? *${item.tipo}*\n\nQualquer dúvida, me chama! 🚀\n\nAssim que postar, reaja a esta mensagem com 👍 para eu saber que deu tudo certo.`;
     const cor = avatarColor(cliente.nome);
     const av = document.getElementById('preview-avatar');
     av.style.background=cor+'20'; av.style.color=cor; av.textContent=iniciais(cliente.nome);
