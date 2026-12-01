@@ -433,6 +433,7 @@ textarea{resize:vertical;min-height:80px}
       <!-- COBRANÇAS -->
       <div class="page" id="page-cobrancas">
         <div style="margin-bottom:16px"><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700">Cobranças</div><div style="font-size:12px;color:var(--muted2);margin-top:2px">Todas as parcelas cadastradas</div></div>
+        <div style="display:flex;gap:22px;border-bottom:1px solid var(--border);margin-bottom:16px"><div id="cobr-tab-pendentes" onclick="mostrarAbaCobr('pendentes')" style="padding:10px 2px;font-size:13px;cursor:pointer;color:var(--text);border-bottom:2px solid var(--accent);font-weight:600;display:flex;align-items:center;gap:7px">Pendentes <span id="cobr-count-pendentes" style="background:var(--surface2);color:var(--muted2);font-size:10.5px;padding:1px 7px;border-radius:10px">0</span></div><div id="cobr-tab-quitados" onclick="mostrarAbaCobr('quitados')" style="padding:10px 2px;font-size:13px;cursor:pointer;color:var(--muted2);border-bottom:2px solid transparent;font-weight:600;display:flex;align-items:center;gap:7px">Quitados <span id="cobr-count-quitados" style="background:var(--surface2);color:var(--muted2);font-size:10.5px;padding:1px 7px;border-radius:10px">0</span></div></div>
         <div class="table-card">
           <table>
             <thead><tr><th>Cliente / Job</th><th>Parcela</th><th>Vencimento</th><th>Valor</th><th>Status</th><th>Ações</th></tr></thead>
@@ -1345,10 +1346,28 @@ window.salvarNotas = async function() {
 };
 
 // COBRANÇAS
+let cobrAba = 'pendentes';
+let cobrDataCache = [];
 async function carregarCobrancas() {
   const {data} = await db.from('parcelas').select('*, cobrancas(id,job,total_parcelas,clientes(nome,telefone,contatos_extra))').order('data_vencimento',{ascending:true});
-  renderTbody('tbody-cobrancas',data||[],false);
+  cobrDataCache = data||[];
+  aplicarAbaCobr();
 }
+function aplicarAbaCobr() {
+  const pend = cobrDataCache.filter(p=>!p.quitado);
+  const quit = cobrDataCache.filter(p=>p.quitado).slice().reverse();
+  const cp = document.getElementById('cobr-count-pendentes'); if(cp) cp.textContent = pend.length;
+  const cq = document.getElementById('cobr-count-quitados'); if(cq) cq.textContent = quit.length;
+  const ativa = 'padding:10px 2px;font-size:13px;cursor:pointer;color:var(--text);border-bottom:2px solid var(--accent);font-weight:600;display:flex;align-items:center;gap:7px';
+  const inativa = 'padding:10px 2px;font-size:13px;cursor:pointer;color:var(--muted2);border-bottom:2px solid transparent;font-weight:600;display:flex;align-items:center;gap:7px';
+  const tp = document.getElementById('cobr-tab-pendentes'); if(tp) tp.style.cssText = cobrAba==='pendentes' ? ativa : inativa;
+  const tq = document.getElementById('cobr-tab-quitados'); if(tq) tq.style.cssText = cobrAba==='quitados' ? ativa : inativa;
+  renderTbody('tbody-cobrancas', cobrAba==='pendentes' ? pend : quit, false);
+}
+window.mostrarAbaCobr = function(aba) {
+  cobrAba = aba;
+  aplicarAbaCobr();
+};
 
 // RENDER TBODY
 function renderTbody(tbodyId, data, compact, semParcela=false) {
